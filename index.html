@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>الشور تر الأسطورية v1.0</title>
+    <style>
+        /* ===== إعادة ضبط عام ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0a1a;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            direction: rtl;
+            touch-action: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        .app-container {
+            position: relative;
+            width: 100vw;
+            width: 100dvw;
+            height: 100vh;
+            height: 100dvh;
+            max-width: 100%;
+            max-height: 100%;
+            background: #0f1a2f;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            touch-action: none;
+        }
+
+        /* ===== شاشة اللوبي ===== */
+        #lobbyScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #0b1428, #162044);
+            display: flex;
+            flex-direction: column;
+            padding: 8px 10px;
+            z-index: 10;
+            overflow-y: auto;
+            transition: opacity 0.4s ease;
+        }
+        #lobbyScreen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .lobby-header {
+            text-align: center;
+            padding: 2px 0 0;
+            border-bottom: 2px solid #2a4a7a;
+            flex-shrink: 0;
+            margin-bottom: 4px;
+        }
+        .lobby-header h1 {
+            font-size: clamp(16px, 4vw, 26px);
+            font-weight: 900;
+            color: #f0d060;
+            text-shadow: 0 0 20px #f0d06055, 0 0 40px #f0a02033;
+        }
+        .lobby-header .version {
+            font-size: clamp(9px, 2vw, 12px);
+            color: #88bbdd;
+            background: #1a2a4a;
+            display: inline-block;
+            padding: 0 12px;
+            border-radius: 30px;
+            margin-top: 1px;
+            border: 1px solid #3a6a9a;
+        }
+        .lobby-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 3px 0 1px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .lobby-section {
+            background: rgba(10, 20, 40, 0.6);
+            border-radius: 10px;
+            padding: 6px 8px;
+            border: 1px solid #2a4a6a;
+            backdrop-filter: blur(4px);
+        }
+        .lobby-section .section-title {
+            font-size: clamp(11px, 2.5vw, 15px);
+            font-weight: 700;
+            color: #8ab4f0;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        /* إزالة "مطلوب" */
+        .lobby-section .section-title .badge {
+            display: none !important;
+        }
+        .map-grid, .mode-grid {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .map-option, .mode-option {
+            flex: 1;
+            min-width: 52px;
+            padding: 5px 3px;
+            background: #1a2a4a;
+            border-radius: 8px;
+            text-align: center;
+            color: #aac;
+            font-size: clamp(9px, 2vw, 12px);
+            font-weight: 600;
+            border: 2px solid #2a4a6a;
+            transition: all 0.12s;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .map-option:active, .mode-option:active {
+            transform: scale(0.94);
+        }
+        .map-option.active, .mode-option.active {
+            border-color: #f0d060;
+            background: #2a3a5a;
+            color: #fff;
+            box-shadow: 0 0 20px #f0d06033;
+        }
+        .map-option .map-icon, .mode-option .mode-icon {
+            font-size: clamp(16px, 3.5vw, 22px);
+            display: block;
+            margin-bottom: 1px;
+        }
+
+        /* ===== حاوية الأزرار ===== */
+        .lobby-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;  /* رفع الزر قليلاً */
+            flex-wrap: wrap;
+            justify-content: center;
+            position: relative;
+            z-index: 20;
+            pointer-events: auto;
+        }
+
+        /* ===== الزر الرئيسي (تم إصلاحه بالكامل) ===== */
+        #btnStartGame {
+            flex: 0 1 auto;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 36px;
+            font-weight: 800;
+            font-size: clamp(16px, 4vw, 22px);
+            color: #fff;
+            background: #e94560;
+            box-shadow: 0 4px 0 #8a1a2a, 0 8px 30px rgba(233, 69, 96, 0.4);
+            transition: all 0.08s;
+            text-align: center;
+            min-width: 160px;
+            touch-action: auto !important;
+            pointer-events: auto !important;
+            cursor: pointer;
+            position: relative;
+            z-index: 9999;
+            display: inline-block;
+            letter-spacing: 1px;
+        }
+        #btnStartGame:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #8a1a2a, 0 4px 15px rgba(233, 69, 96, 0.3);
+        }
+        #btnStartGame .icon {
+            font-size: 22px;
+            margin-left: 8px;
+        }
+
+        /* ===== شاشة اللعبة ===== */
+        #gameScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0d1a0d;
+            display: flex;
+            flex-direction: column;
+            z-index: 5;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        #gameScreen.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .canvas-wrapper {
+            flex: 1;
+            min-height: 0;
+            position: relative;
+            background: #1a2a1a;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            background: #2d5a3d;
+            touch-action: none;
+            image-rendering: pixelated;
+        }
+
+        /* ===== HUD ===== */
+        .game-hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 20, 40, 0.92);
+            padding: 2px 6px;
+            border-bottom: 2px solid #2a4a6a;
+            flex-wrap: wrap;
+            gap: 2px;
+            flex-shrink: 0;
+            min-height: 28px;
+            direction: ltr;
+        }
+        .hud-left {
+            display: flex;
+            gap: 3px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .hud-left .hud-item {
+            background: #1a2a4a;
+            padding: 0 6px;
+            border-radius: 30px;
+            border: 1px solid #3a5a7a;
+            font-size: clamp(8px, 1.6vw, 11px);
+            font-weight: bold;
+            color: #eee;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            line-height: 18px;
+        }
+        .hud-left .hud-item .val {
+            color: #fff;
+            min-width: 14px;
+        }
+        .hud-left .hud-item .val.health { color: #ff6b6b; }
+        .hud-left .hud-item .val.armor { color: #74b9ff; }
+        .hud-right {
+            display: flex;
+            gap: 3px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .hud-right .weapon-tag {
+            background: #1a2a4a;
+            padding: 0 6px;
+            border-radius: 30px;
+            border: 1px solid #f0d060;
+            font-size: clamp(7px, 1.5vw, 10px);
+            font-weight: bold;
+            color: #f0d060;
+            line-height: 18px;
+        }
+        .hud-right .weapon-tag.legendary {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+            text-shadow: 0 0 8px #ff6b6b66;
+        }
+        .hud-right .resources {
+            display: flex;
+            gap: 1px;
+            font-size: clamp(7px, 1.5vw, 10px);
+            color: #aac;
+            background: #1a2a4a;
+            padding: 0 5px;
+            border-radius: 30px;
+            border: 1px solid #3a5a7a;
+            line-height: 18px;
+        }
+        .hud-right .resources span { margin: 0 1px; }
+        .hud-right .resources .wood { color: #d4a373; }
+        .hud-right .resources .stone { color: #b0b0b0; }
+        .hud-right .resources .metal { color: #fdcb6e; }
+
+        /* ===== أدوات التحكم ===== */
+        .touch-controls {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 4px 8px 6px;
+            background: rgba(10, 20, 40, 0.85);
+            backdrop-filter: blur(4px);
+            border-top: 2px solid #1a3a5a;
+            flex-shrink: 0;
+            touch-action: none;
+            min-height: 90px;
+            gap: 4px;
+        }
+        .joystick-area {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            touch-action: none;
+            flex-shrink: 0;
+            margin: 0;
+            padding: 0;
+        }
+        .joystick-base {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            top: 0;
+            left: 0;
+        }
+        .joystick-thumb {
+            position: absolute;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            transition: none;
+            pointer-events: none;
+            touch-action: none;
+        }
+        .joystick-thumb.active {
+            background: rgba(255, 255, 255, 0.4);
+            border-color: #f0d060;
+        }
+
+        .right-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+            touch-action: none;
+            flex: 1;
+        }
+        .right-buttons .row {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .btn-fire-big {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            border: none;
+            background: radial-gradient(circle at 30% 30%, #ff6b6b, #c0392b);
+            color: #fff;
+            font-size: clamp(14px, 3vw, 18px);
+            font-weight: 900;
+            box-shadow: 0 5px 0 #8a1a1a, 0 10px 30px rgba(255, 50, 50, 0.4);
+            transition: all 0.08s;
+            touch-action: manipulation;
+            cursor: pointer;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .btn-fire-big:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #8a1a1a, 0 8px 20px rgba(255, 50, 50, 0.3);
+        }
+        .ctrl-btn-sm {
+            padding: 4px 10px;
+            border-radius: 36px;
+            border: none;
+            font-weight: 800;
+            font-size: clamp(9px, 1.8vw, 12px);
+            color: #fff;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.4);
+            transition: all 0.08s;
+            touch-action: manipulation;
+            cursor: pointer;
+            min-width: 38px;
+            text-align: center;
+            line-height: 1.4;
+        }
+        .ctrl-btn-sm:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.4);
+        }
+        .ctrl-btn-sm.melee { background: #2a6a8a; }
+        .ctrl-btn-sm.gather { background: #3a8a4a; }
+        .ctrl-btn-sm.build { background: #8a6a3a; }
+        .ctrl-btn-sm.weapon { background: #6a3a8a; }
+
+        .back-lobby-btn {
+            position: absolute;
+            top: 3px;
+            right: 6px;
+            z-index: 15;
+            background: #e94560cc;
+            border: none;
+            border-radius: 30px;
+            padding: 1px 10px;
+            color: #fff;
+            font-weight: bold;
+            font-size: clamp(8px, 1.6vw, 11px);
+            cursor: pointer;
+            touch-action: manipulation;
+            backdrop-filter: blur(4px);
+            line-height: 20px;
+        }
+
+        /* ===== تلميح التدوير ===== */
+        .rotate-hint {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: #fff;
+            font-size: 22px;
+            text-align: center;
+            padding: 30px;
+            backdrop-filter: blur(8px);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .rotate-hint .icon {
+            font-size: 72px;
+            margin-bottom: 20px;
+            animation: rotate-phone 2.5s ease-in-out infinite;
+        }
+        .rotate-hint .sub {
+            font-size: 16px;
+            color: #aab;
+            margin-top: 12px;
+        }
+        @keyframes rotate-phone {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(90deg); }
+        }
+
+        @media (orientation: portrait) and (max-width: 768px) {
+            .rotate-hint { display: flex !important; }
+        }
+        @media (orientation: landscape) {
+            .rotate-hint { display: none !important; }
+        }
+        @media (min-width: 1024px) {
+            .rotate-hint { display: none !important; }
+        }
+
+        /* ===== استجابة للشاشات الصغيرة ===== */
+        @media (orientation: landscape) {
+            .touch-controls { min-height: 80px; padding: 3px 10px 5px; }
+            .joystick-area { width: 80px; height: 80px; }
+            .joystick-thumb { width: 38px; height: 38px; }
+            .btn-fire-big { width: 56px; height: 56px; font-size: 14px; }
+            .ctrl-btn-sm { padding: 3px 8px; min-width: 34px; font-size: 9px; }
+            .game-hud { min-height: 24px; padding: 1px 6px; }
+            .hud-left .hud-item { line-height: 16px; font-size: 9px; padding: 0 5px; }
+            .hud-right .weapon-tag { line-height: 16px; font-size: 8px; padding: 0 5px; }
+            .hud-right .resources { line-height: 16px; font-size: 8px; padding: 0 4px; }
+            .lobby-header h1 { font-size: clamp(14px, 3vw, 20px); }
+            .lobby-content { gap: 4px; }
+            .lobby-section { padding: 4px 8px; }
+            .lobby-section .section-title { font-size: 12px; }
+            .map-option, .mode-option { padding: 3px 4px; font-size: 10px; min-width: 44px; }
+            .map-option .map-icon, .mode-option .mode-icon { font-size: 16px; }
+            #btnStartGame { padding: 10px 20px; font-size: 16px; min-width: 130px; }
+            .back-lobby-btn { font-size: 9px; padding: 0 8px; line-height: 18px; top: 2px; right: 4px; }
+        }
+        @media (orientation: landscape) and (max-height: 480px) {
+            .touch-controls { min-height: 64px; padding: 2px 8px 3px; }
+            .joystick-area { width: 64px; height: 64px; }
+            .joystick-thumb { width: 30px; height: 30px; }
+            .btn-fire-big { width: 44px; height: 44px; font-size: 11px; }
+            .ctrl-btn-sm { padding: 2px 6px; min-width: 28px; font-size: 7px; }
+            .game-hud { min-height: 18px; padding: 0 4px; }
+            .hud-left .hud-item { line-height: 13px; font-size: 7px; padding: 0 3px; }
+            .hud-right .weapon-tag { line-height: 13px; font-size: 7px; padding: 0 3px; }
+            .hud-right .resources { line-height: 13px; font-size: 7px; padding: 0 3px; }
+        }
+        @media (orientation: portrait) {
+            .touch-controls { min-height: 100px; }
+            .joystick-area { width: 100px; height: 100px; }
+            .joystick-thumb { width: 46px; height: 46px; }
+            .btn-fire-big { width: 68px; height: 68px; font-size: 18px; }
+        }
+        @media (max-width: 380px) {
+            .joystick-area { width: 72px; height: 72px; }
+            .joystick-thumb { width: 32px; height: 32px; }
+            .btn-fire-big { width: 50px; height: 50px; font-size: 11px; }
+            .ctrl-btn-sm { padding: 2px 6px; min-width: 28px; font-size: 7px; }
+            .touch-controls { padding: 2px 4px 4px; min-height: 72px; }
+            .right-buttons .row { gap: 3px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== تلميح التدوير ===== -->
+    <div class="rotate-hint" id="rotateHint">
+        <div class="icon">📱</div>
+        <div>أرجو تدوير الجهاز</div>
+        <div class="sub">الوضع الأفقي مطلوب لتجربة أفضل</div>
+    </div>
+
+    <div class="app-container" id="app">
+        <!-- ===== اللوبي (بعد الحذف والتبسيط) ===== -->
+        <div id="lobbyScreen">
+            <div class="lobby-header">
+                <h1>⚔️ الشور تر الأسطورية</h1>
+                <span class="version">v1.0</span>
+            </div>
+            <div class="lobby-content">
+                <div class="lobby-section">
+                    <div class="section-title">🗺️ اختر الخريطة</div>
+                    <div class="map-grid" id="mapGrid">
+                        <div class="map-option active" data-map="elite"><span class="map-icon">🏛️</span>ساحة النخبة</div>
+                        <div class="map-option" data-map="valley"><span class="map-icon">🏞️</span>الوادي المفقود</div>
+                        <div class="map-option" data-map="ghost"><span class="map-icon">👻</span>مدينة الأشباح</div>
+                    </div>
+                </div>
+                <div class="lobby-section">
+                    <div class="section-title">🎮 نمط اللعب</div>
+                    <div class="mode-grid" id="modeGrid">
+                        <div class="mode-option active" data-mode="squad"><span class="mode-icon">👥</span>قنال جماعي</div>
+                        <div class="mode-option" data-mode="ffa"><span class="mode-icon">⚔️</span>كل ضد الكل</div>
+                    </div>
+                </div>
+                <!-- تم حذف قسم "خيارات إضافية" بالكامل -->
+                <div class="lobby-actions">
+                    <button id="btnStartGame"><span class="icon">⚡</span> ابدأ القتال!</button>
+                </div>
+                <div style="color:#667;font-size:clamp(7px,1.8vw,10px);text-align:center;padding:4px 0 2px;">🎮 الوضع الأفقي مدعوم بالكامل</div>
+            </div>
+        </div>
+
+        <!-- ===== شاشة اللعبة (نفسها) ===== -->
+        <div id="gameScreen">
+            <div class="game-hud">
+                <div class="hud-left">
+                    <div class="hud-item"><span>❤️</span><span class="val health" id="hpDisplay">100</span></div>
+                    <div class="hud-item"><span>🛡️</span><span class="val armor" id="armorDisplay">0</span></div>
+                    <div class="hud-item"><span>🏅</span><span class="val" id="levelDisplay">Lv.1</span></div>
+                </div>
+                <div class="hud-right">
+                    <div class="resources">
+                        <span>🪵</span><span class="wood" id="woodDisplay">0</span>
+                        <span>🪨</span><span class="stone" id="stoneDisplay">0</span>
+                        <span>🔩</span><span class="metal" id="metalDisplay">0</span>
+                    </div>
+                    <span class="weapon-tag" id="weaponDisplay">🗡️ عادي</span>
+                </div>
+            </div>
+
+            <div class="canvas-wrapper">
+                <canvas id="gameCanvas"></canvas>
+            </div>
+
+            <div class="touch-controls">
+                <div class="joystick-area" id="joystickArea">
+                    <div class="joystick-base"></div>
+                    <div class="joystick-thumb" id="joystickThumb"></div>
+                </div>
+
+                <div class="right-buttons">
+                    <div class="row">
+                        <button class="ctrl-btn-sm melee" id="btn-melee">🗡️ ضرب</button>
+                        <button class="ctrl-btn-sm gather" id="btn-gather">🪓 جمع</button>
+                    </div>
+                    <div class="row">
+                        <button class="ctrl-btn-sm build" id="btn-build">🧱 بناء</button>
+                        <button class="ctrl-btn-sm weapon" id="btn-weapon">🔀 سلاح</button>
+                        <button class="btn-fire-big" id="btn-fire">🔥 إطلاق</button>
+                    </div>
+                </div>
+            </div>
+
+            <button class="back-lobby-btn" id="btnBackLobby">✖ خروج</button>
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        //  كل كود اللعبة كما هو (بدون تغيير) – تم إصلاح زر البداية
+        // ================================================================
+
+        // ----- DOM -----
+        const lobbyScreen = document.getElementById('lobbyScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const hpSpan = document.getElementById('hpDisplay');
+        const armorSpan = document.getElementById('armorDisplay');
+        const woodSpan = document.getElementById('woodDisplay');
+        const stoneSpan = document.getElementById('stoneDisplay');
+        const metalSpan = document.getElementById('metalDisplay');
+        const levelSpan = document.getElementById('levelDisplay');
+        const weaponSpan = document.getElementById('weaponDisplay');
+        const rotateHint = document.getElementById('rotateHint');
+
+        // ----- ضبط حجم الـ canvas -----
+        function resizeCanvas() {
+            const wrapper = canvas.parentElement;
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+            ctx.scale(1, 1);
+        }
+
+        function setVH() {
+            const vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', vh + 'px');
+        }
+
+        function handleResize() {
+            resizeCanvas();
+            setVH();
+            if (window.innerWidth > window.innerHeight) {
+                rotateHint.style.display = 'none';
+            } else if (window.innerWidth < 768) {
+                rotateHint.style.display = 'flex';
+            }
+        }
+
+        window.addEventListener('resize', handleResize);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(handleResize, 300);
+        });
+        setVH();
+
+        // ----- قفل الاتجاه (غير إلزامي) -----
+        async function lockLandscape() {
+            try {
+                if (screen.orientation && screen.orientation.lock) {
+                    await screen.orientation.lock('landscape');
+                } else if (screen.lockOrientation) {
+                    screen.lockOrientation('landscape');
+                }
+            } catch (e) {
+                console.log('تعذر قفل الاتجاه (غير مهم):', e);
+            }
+        }
+
+        async function unlockOrientation() {
+            try {
+                if (screen.orientation && screen.orientation.unlock) {
+                    screen.orientation.unlock();
+                } else if (screen.unlockOrientation) {
+                    screen.unlockOrientation();
+                }
+            } catch (e) { /* ignore */ }
+        }
+
+        // ----- ثوابت اللعبة -----
+        const MAP_W = 2000;
+        const MAP_H = 1400;
+        let gameRunning = false;
+        let gameTime = 0;
+        let player = {};
+        let blocks = [];
+        let resources = [];
+        let enemies = [];
+        let projectiles = [];
+        let lootItems = [];
+        let particles = [];
+        let enemySpawnTimer = 0;
+        let score = 0;
+        let legendaryCount = 0;
+        let selectedMap = 'elite';
+        let gameMode = 'squad';
+        let buildMode = false;
+        let keys = {};
+        let mouseX = 0, mouseY = 0;
+
+        let joystickActive = false;
+        let joystickDX = 0, joystickDY = 0;
+
+        // ----- قائمة الأسلحة -----
+        const weaponsList = [
+            { id: 'm416', name: 'M416', icon: '🔫', color: '#ffaa00', damage: 28, legendary: false },
+            { id: 'akm', name: 'AKM', icon: '🔫', color: '#ff6600', damage: 33, legendary: false },
+            { id: 'awm', name: 'AWM', icon: '🎯', color: '#ff00ff', damage: 50, legendary: true },
+            { id: 'm249', name: 'M249', icon: '💥', color: '#00ccff', damage: 30, legendary: false },
+            { id: 'mp5', name: 'MP5', icon: '🔫', color: '#66ff66', damage: 22, legendary: false },
+            { id: 'uzi', name: 'UZI', icon: '🔫', color: '#ffcc00', damage: 20, legendary: false },
+            { id: 'scar', name: 'SCAR-L', icon: '🔫', color: '#66ccff', damage: 26, legendary: false },
+            { id: 'm16', name: 'M16A4', icon: '🔫', color: '#cc9966', damage: 30, legendary: false },
+            { id: 'g36c', name: 'G36C', icon: '🔫', color: '#99cc33', damage: 24, legendary: false },
+            { id: 'vector', name: 'Vector', icon: '🔫', color: '#ff66aa', damage: 25, legendary: false },
+            { id: 'kar98', name: 'Kar98K', icon: '🎯', color: '#996633', damage: 40, legendary: false },
+            { id: 'm762', name: 'M762', icon: '🔫', color: '#ff3366', damage: 32, legendary: false },
+        ];
+
+        // ----- إعدادات اللاعب -----
+        function resetPlayer() {
+            player = {
+                x: MAP_W / 2,
+                y: MAP_H / 2,
+                radius: 16,
+                speed: 3.6,
+                health: 100,
+                maxHealth: 100,
+                armor: 0,
+                maxArmor: 50,
+                wood: 0,
+                stone: 0,
+                metal: 0,
+                weapons: [0, 1, 2],
+                activeWeapon: 0,
+                legendaryArmor: false,
+                legendaryAxe: false,
+                angle: 0,
+                attackCooldown: 0,
+                buildCooldown: 0,
+                exp: 0,
+                level: 1,
+                kills: 0,
+                weaponLoot: null
+            };
+        }
+
+        // ----- تهيئة الخريطة -----
+        function initMap() {
+            blocks = [];
+            resources = [];
+            enemies = [];
+            projectiles = [];
+            lootItems = [];
+            particles = [];
+            legendaryCount = 0;
+            score = 0;
+            for (let i = 0; i < 100; i++) {
+                let x = 60 + Math.random() * (MAP_W - 120);
+                let y = 60 + Math.random() * (MAP_H - 120);
+                if (Math.hypot(x - player.x, y - player.y) < 200) continue;
+                let type = Math.random() < 0.6 ? 'tree' : (Math.random() < 0.7 ? 'stone' : 'metal');
+                let r = { type, x, y, radius: type === 'tree' ? 24 : (type === 'stone' ? 20 : 16), hp: 40, harvested: false };
+                if (type === 'tree') r.woodAmount = 6 + Math.floor(Math.random() * 8);
+                else if (type === 'stone') r.stoneAmount = 4 + Math.floor(Math.random() * 6);
+                else r.metalAmount = 2 + Math.floor(Math.random() * 4);
+                resources.push(r);
+            }
+            for (let i = 0; i < 12; i++) {
+                let bx = 200 + Math.random() * 400;
+                let by = 200 + Math.random() * 300;
+                blocks.push({ x: bx, y: by, w: 32, h: 32, type: 'wood', hp: 50, maxHp: 50 });
+            }
+            for (let i = 0; i < 6; i++) {
+                let bx = 600 + Math.random() * 400;
+                let by = 500 + Math.random() * 300;
+                blocks.push({ x: bx, y: by, w: 32, h: 32, type: 'stone', hp: 80, maxHp: 80 });
+            }
+            for (let i = 0; i < 15; i++) {
+                let x = 100 + Math.random() * (MAP_W - 200);
+                let y = 100 + Math.random() * (MAP_H - 200);
+                if (Math.hypot(x - player.x, y - player.y) < 300) continue;
+                let weapon = weaponsList[Math.floor(Math.random() * weaponsList.length)];
+                lootItems.push({
+                    x, y,
+                    radius: 14,
+                    type: 'weapon',
+                    weapon: weapon,
+                    glow: 0,
+                    pickupCooldown: 0
+                });
+            }
+            for (let i = 0; i < 4; i++) spawnEnemy();
+            enemySpawnTimer = 0;
+        }
+
+        function spawnEnemy() {
+            if (enemies.length >= 14) return;
+            let x, y, safe = false, attempts = 0;
+            while (!safe && attempts < 60) {
+                x = 60 + Math.random() * (MAP_W - 120);
+                y = 60 + Math.random() * (MAP_H - 120);
+                let d = Math.hypot(x - player.x, y - player.y);
+                if (d > 250 && d < 900) safe = true;
+                attempts++;
+            }
+            if (!safe) return;
+            const isBoss = Math.random() < 0.12;
+            const hp = isBoss ? 150 + Math.floor(Math.random() * 50) : 45 + Math.floor(Math.random() * 30);
+            const colors = ['#4a4a4a', '#5a3a2a', '#2a5a3a', '#3a3a6a', '#6a3a3a', '#3a6a6a'];
+            enemies.push({
+                x, y,
+                radius: 18,
+                height: 28,
+                speed: isBoss ? 1.1 : 1.6 + Math.random() * 0.8,
+                health: hp, maxHealth: hp,
+                damage: isBoss ? 22 : 8 + Math.floor(Math.random() * 8),
+                attackCooldown: 0,
+                type: isBoss ? 'boss' : 'normal',
+                color: colors[Math.floor(Math.random() * colors.length)],
+                dropLegendary: isBoss ? (Math.random() < 0.7) : (Math.random() < 0.06),
+                burnTicks: 0,
+                stunned: 0,
+                headColor: '#f0c8a0',
+                bodyColor: Math.random() < 0.5 ? '#3a7abd' : '#8a5a3a',
+                armColor: '#f0c8a0',
+                legColor: '#4a4a6a'
+            });
+        }
+
+        function spawnLegendaryLoot(x, y) {
+            const types = ['axe', 'armor', 'sword', 'gun', 'shield'];
+            const chosen = types[Math.floor(Math.random() * types.length)];
+            lootItems.push({ x, y, radius: 14, type: chosen, glow: 0, pickupCooldown: 0 });
+        }
+
+        function buildBlock(x, y, type) {
+            let cost = 0;
+            if (type === 'wood') cost = 4;
+            else if (type === 'stone') cost = 3;
+            else if (type === 'metal') cost = 2;
+            else return false;
+            let has = false;
+            if (type === 'wood' && player.wood >= cost) { player.wood -= cost; has = true; }
+            else if (type === 'stone' && player.stone >= cost) { player.stone -= cost; has = true; }
+            else if (type === 'metal' && player.metal >= cost) { player.metal -= cost; has = true; }
+            if (!has) return false;
+            let gridX = Math.floor(x / 32) * 32 + 16;
+            let gridY = Math.floor(y / 32) * 32 + 16;
+            if (Math.hypot(gridX - player.x, gridY - player.y) < 40) return false;
+            for (let b of blocks) {
+                if (Math.hypot(b.x - gridX, b.y - gridY) < 30) return false;
+            }
+            blocks.push({
+                x: gridX, y: gridY, w: 32, h: 32, type: type,
+                hp: (type === 'metal') ? 140 : (type === 'stone' ? 90 : 55),
+                maxHp: (type === 'metal') ? 140 : (type === 'stone' ? 90 : 55)
+            });
+            return true;
+        }
+
+        function gatherResource() {
+            let closest = null, minDist = 75;
+            for (let r of resources) {
+                if (r.harvested) continue;
+                let d = Math.hypot(player.x - r.x, player.y - r.y);
+                if (d < minDist) { minDist = d; closest = r; }
+            }
+            if (!closest) return;
+            let eff = player.legendaryAxe ? 3 : 1;
+            closest.hp -= 12 * eff;
+            if (closest.hp <= 0) {
+                closest.harvested = true;
+                if (closest.type === 'tree') player.wood += closest.woodAmount * eff;
+                else if (closest.type === 'stone') player.stone += closest.stoneAmount * eff;
+                else if (closest.type === 'metal') player.metal += closest.metalAmount * eff;
+                if (Math.random() < 0.025) spawnLegendaryLoot(closest.x, closest.y);
+                for (let i = 0; i < 6; i++) {
+                    particles.push({ x: closest.x, y: closest.y, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, life: 20, color: '#ffd700' });
+                }
+                player.exp += 5;
+                checkLevelUp();
+            }
+        }
+
+        function checkLevelUp() {
+            let needed = player.level * 20;
+            while (player.exp >= needed) {
+                player.exp -= needed;
+                player.level++;
+                player.maxHealth += 10;
+                player.health = Math.min(player.health + 10, player.maxHealth);
+                player.speed += 0.05;
+                if (player.level % 3 === 0) {
+                    player.armor = Math.min(player.maxArmor, player.armor + 10);
+                }
+                needed = player.level * 20;
+            }
+        }
+
+        function playerMeleeAttack() {
+            if (player.attackCooldown > 0) return;
+            let range = 65;
+            let damage = 18;
+            let isLegendary = false;
+            let weaponType = player.activeWeapon;
+            if (weaponType === 0) damage = 18;
+            else if (weaponType === 1) { damage = 35; isLegendary = true; }
+            else if (weaponType === 2) { fireBullet(); return; }
+            else if (weaponType === 3) { damage = 28; isLegendary = true; }
+            for (let e of enemies) {
+                let d = Math.hypot(player.x - e.x, player.y - e.y);
+                if (d < range + e.radius) {
+                    e.health -= damage;
+                    if (isLegendary && weaponType === 1) e.burnTicks = 35;
+                    if (weaponType === 3) e.stunned = 20;
+                    if (e.health <= 0) {
+                        if (e.dropLegendary) spawnLegendaryLoot(e.x, e.y);
+                        score += 10;
+                        player.kills++;
+                        enemies.splice(enemies.indexOf(e), 1);
+                    }
+                }
+            }
+            player.attackCooldown = 14;
+            for (let i = 0; i < 8; i++) {
+                particles.push({
+                    x: player.x + Math.cos(player.angle) * 40,
+                    y: player.y + Math.sin(player.angle) * 40,
+                    vx: Math.cos(player.angle + (Math.random() - 0.5) * 1.2) * 3,
+                    vy: Math.sin(player.angle + (Math.random() - 0.5) * 1.2) * 3,
+                    life: 15,
+                    color: '#ffaa00'
+                });
+            }
+        }
+
+        function fireBullet() {
+            if (player.attackCooldown > 0) return;
+            let angle = player.angle;
+            let speed = 9;
+            let damage = 28;
+            let color = '#ffaa00';
+            let radius = 7;
+            if (player.weaponLoot) {
+                damage = player.weaponLoot.damage;
+                color = player.weaponLoot.color;
+                if (player.weaponLoot.id === 'awm') { radius = 10; speed = 12; color = '#ff00ff'; }
+                if (player.weaponLoot.id === 'kar98') { speed = 10; radius = 9; color = '#996633'; }
+            } else {
+                let wt = player.activeWeapon;
+                if (wt === 2) { damage = 28; color = '#ffaa00'; }
+                else if (wt === 4) { damage = 45; color = '#ff00ff'; radius = 10; speed = 12; }
+            }
+            projectiles.push({
+                x: player.x + Math.cos(angle) * 32,
+                y: player.y + Math.sin(angle) * 32,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                radius: radius,
+                damage: damage,
+                life: 100,
+                color: color,
+                type: 'bullet'
+            });
+            player.attackCooldown = 10;
+            for (let i = 0; i < 5; i++) {
+                particles.push({
+                    x: player.x + Math.cos(angle) * 32,
+                    y: player.y + Math.sin(angle) * 32,
+                    vx: Math.cos(angle + (Math.random() - 0.5) * 0.8) * 2,
+                    vy: Math.sin(angle + (Math.random() - 0.5) * 0.8) * 2,
+                    life: 10,
+                    color: color
+                });
+            }
+        }
+
+        function cycleWeapon() {
+            if (player.weapons.length <= 1) return;
+            let idx = player.weapons.indexOf(player.activeWeapon);
+            idx = (idx + 1) % player.weapons.length;
+            player.activeWeapon = player.weapons[idx];
+            updateWeaponDisplay();
+        }
+
+        function updateWeaponDisplay() {
+            let name = '🗡️ عادي';
+            if (player.weaponLoot) {
+                name = player.weaponLoot.icon + ' ' + player.weaponLoot.name;
+                weaponSpan.textContent = name;
+                weaponSpan.classList.add('legendary');
+                return;
+            }
+            const names = ['🗡️ عادي', '🔥 سيف النار', '⚡ بندقية البرق', '🗡️ سيف الظل', '🌠 بندقية النيزك'];
+            let w = player.activeWeapon;
+            name = (w < names.length) ? names[w] : '🗡️ عادي';
+            weaponSpan.textContent = name;
+            if (w >= 1) weaponSpan.classList.add('legendary');
+            else weaponSpan.classList.remove('legendary');
+        }
+
+        // ----- تحديث اللاعب -----
+        function updatePlayer() {
+            let dx = 0, dy = 0;
+            if (keys['w'] || keys['W']) dy = -1;
+            if (keys['s'] || keys['S']) dy = 1;
+            if (keys['a'] || keys['A']) dx = -1;
+            if (keys['d'] || keys['D']) dx = 1;
+            if (joystickActive) {
+                const deadZone = 0.15;
+                let jx = joystickDX;
+                let jy = joystickDY;
+                if (Math.abs(jx) < deadZone) jx = 0;
+                if (Math.abs(jy) < deadZone) jy = 0;
+                if (Math.abs(jx) > Math.abs(dy) || Math.abs(jy) > Math.abs(dy)) {
+                    dx = jx;
+                    dy = jy;
+                }
+            }
+            if (dx !== 0 && dy !== 0) { dx *= 0.707; dy *= 0.707; }
+            let newX = player.x + dx * player.speed;
+            let newY = player.y + dy * player.speed;
+            newX = Math.max(20, Math.min(MAP_W - 20, newX));
+            newY = Math.max(20, Math.min(MAP_H - 20, newY));
+            let canMove = true;
+            for (let b of blocks) {
+                if (Math.abs(newX - b.x) < (player.radius + b.w/2 - 2) &&
+                    Math.abs(newY - b.y) < (player.radius + b.h/2 - 2)) {
+                    canMove = false;
+                    break;
+                }
+            }
+            if (canMove) { player.x = newX; player.y = newY; }
+            player.angle = Math.atan2(mouseY - player.y, mouseX - player.x);
+            if (player.legendaryArmor && player.armor < player.maxArmor) {
+                player.armor = Math.min(player.maxArmor, player.armor + 0.06);
+            }
+            if (player.attackCooldown > 0) player.attackCooldown--;
+            if (player.buildCooldown > 0) player.buildCooldown--;
+            if (player.health < player.maxHealth && gameTime % 30 === 0) {
+                player.health = Math.min(player.maxHealth, player.health + 0.5);
+            }
+            updateWeaponDisplay();
+            levelSpan.textContent = 'Lv.' + player.level;
+            if (player.health <= 0) {
+                score = Math.max(0, score - 5);
+                player.health = player.maxHealth;
+                player.armor = 0;
+                player.x = MAP_W / 2;
+                player.y = MAP_H / 2;
+                player.weaponLoot = null;
+                for (let i = enemies.length - 1; i >= 0; i--) {
+                    let d = Math.hypot(enemies[i].x - player.x, enemies[i].y - player.y);
+                    if (d < 200) enemies.splice(i, 1);
+                }
+            }
+        }
+
+        function updateEnemies() {
+            for (let e of enemies) {
+                if (e.attackCooldown > 0) e.attackCooldown--;
+                if (e.stunned > 0) { e.stunned--; continue; }
+                if (e.burnTicks > 0) {
+                    e.health -= 2.5;
+                    e.burnTicks--;
+                    if (e.health <= 0) {
+                        if (e.dropLegendary) spawnLegendaryLoot(e.x, e.y);
+                        score += 5;
+                        enemies.splice(enemies.indexOf(e), 1);
+                        continue;
+                    }
+                }
+                let targets = [];
+                let dPlayer = Math.hypot(player.x - e.x, player.y - e.y);
+                if (dPlayer < 700) targets.push({ type: 'player', ref: player, x: player.x, y: player.y, radius: player.radius, dist: dPlayer });
+                for (let other of enemies) {
+                    if (other === e) continue;
+                    let d = Math.hypot(other.x - e.x, other.y - e.y);
+                    if (d < 500) targets.push({ type: 'enemy', ref: other, x: other.x, y: other.y, radius: other.radius, dist: d });
+                }
+                if (targets.length === 0) continue;
+                targets.sort((a, b) => a.dist - b.dist);
+                let target = targets[0];
+                let dist = target.dist;
+                if (dist > 30 && dist < 700) {
+                    let move = Math.min(e.speed, dist);
+                    e.x += ((target.x - e.x) / dist) * move;
+                    e.y += ((target.y - e.y) / dist) * move;
+                }
+                if (dist < 45 && e.attackCooldown === 0) {
+                    if (target.type === 'player') {
+                        let actualDamage = e.damage;
+                        if (player.armor > 0) {
+                            let absorbed = Math.min(player.armor, actualDamage * 0.5);
+                            player.armor -= absorbed;
+                            actualDamage -= absorbed;
+                        }
+                        player.health -= actualDamage;
+                        e.attackCooldown = 28;
+                    } else if (target.type === 'enemy') {
+                        let targetEnemy = target.ref;
+                        targetEnemy.health -= e.damage * 0.6;
+                        e.attackCooldown = 22;
+                        if (targetEnemy.health <= 0) {
+                            if (targetEnemy.dropLegendary) spawnLegendaryLoot(targetEnemy.x, targetEnemy.y);
+                            score += 5;
+                            enemies.splice(enemies.indexOf(targetEnemy), 1);
+                        }
+                    }
+                }
+            }
+        }
+
+        function updateProjectiles() {
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                let p = projectiles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                if (p.life <= 0 || p.x < 0 || p.x > MAP_W || p.y < 0 || p.y > MAP_H) {
+                    projectiles.splice(i, 1);
+                    continue;
+                }
+                let hit = false;
+                for (let e of enemies) {
+                    if (Math.hypot(p.x - e.x, p.y - e.y) < p.radius + e.radius) {
+                        e.health -= p.damage;
+                        if (e.health <= 0) {
+                            if (e.dropLegendary) spawnLegendaryLoot(e.x, e.y);
+                            score += 10;
+                            player.kills++;
+                            enemies.splice(enemies.indexOf(e), 1);
+                        }
+                        hit = true;
+                        break;
+                    }
+                }
+                if (hit) { projectiles.splice(i, 1); continue; }
+                for (let b of blocks) {
+                    if (Math.hypot(p.x - b.x, p.y - b.y) < p.radius + b.w/2) {
+                        b.hp -= p.damage * 0.3;
+                        if (b.hp <= 0) {
+                            blocks.splice(blocks.indexOf(b), 1);
+                        }
+                        projectiles.splice(i, 1);
+                        break;
+                    }
+                }
+            }
+        }
+
+        function updateLoot() {
+            for (let i = lootItems.length - 1; i >= 0; i--) {
+                let l = lootItems[i];
+                l.glow += 0.06;
+                l.pickupCooldown = Math.max(0, l.pickupCooldown - 1);
+                if (Math.hypot(player.x - l.x, player.y - l.y) < 38 && l.pickupCooldown === 0) {
+                    let picked = true;
+                    if (l.type === 'weapon') {
+                        player.weaponLoot = l.weapon;
+                        updateWeaponDisplay();
+                        picked = true;
+                    } else if (l.type === 'axe') { player.legendaryAxe = true; legendaryCount++; }
+                    else if (l.type === 'armor') { player.legendaryArmor = true; player.armor = player.maxArmor; legendaryCount++; }
+                    else if (l.type === 'sword') { if (!player.weapons.includes(1)) player.weapons.push(1); player.activeWeapon = 1; legendaryCount++; }
+                    else if (l.type === 'gun') { if (!player.weapons.includes(2)) player.weapons.push(2); player.activeWeapon = 2; legendaryCount++; }
+                    else if (l.type === 'shield') { player.armor = Math.min(player.maxArmor, player.armor + 30); legendaryCount++; }
+                    else picked = false;
+                    if (picked) {
+                        lootItems.splice(i, 1);
+                        for (let j = 0; j < 12; j++) {
+                            particles.push({ x: l.x, y: l.y, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6, life: 25, color: '#f9ca24' });
+                        }
+                        continue;
+                    }
+                }
+            }
+        }
+
+        function updateParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+        }
+
+        // ----- الحلقة الرئيسية -----
+        function update() {
+            if (!gameRunning) return;
+            gameTime++;
+            updatePlayer();
+            updateEnemies();
+            updateProjectiles();
+            updateLoot();
+            updateParticles();
+            enemySpawnTimer++;
+            if (enemySpawnTimer > 100) { spawnEnemy(); enemySpawnTimer = 0; }
+            hpSpan.textContent = Math.floor(player.health);
+            armorSpan.textContent = Math.floor(player.armor);
+            woodSpan.textContent = player.wood;
+            stoneSpan.textContent = player.stone;
+            metalSpan.textContent = player.metal;
+        }
+
+        // ----- الرسم -----
+        function draw() {
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+            const viewX = player.x - w / 2;
+            const viewY = player.y - h / 2;
+            ctx.save();
+            ctx.translate(-viewX, -viewY);
+
+            ctx.fillStyle = '#3d6b35';
+            ctx.fillRect(0, 0, MAP_W, MAP_H);
+            ctx.strokeStyle = '#2d5a2d';
+            ctx.lineWidth = 1;
+            for (let x = 0; x <= MAP_W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, MAP_H); ctx.stroke(); }
+            for (let y = 0; y <= MAP_H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(MAP_W, y); ctx.stroke(); }
+
+            for (let r of resources) {
+                if (r.harvested) continue;
+                if (r.type === 'tree') {
+                    ctx.fillStyle = '#2e7d32';
+                    ctx.beginPath(); ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#5d4037';
+                    ctx.fillRect(r.x - 4, r.y - 8, 8, 16);
+                } else if (r.type === 'stone') {
+                    ctx.fillStyle = '#9e9e9e';
+                    ctx.beginPath(); ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#757575';
+                    ctx.fillRect(r.x - 6, r.y - 4, 12, 8);
+                } else if (r.type === 'metal') {
+                    ctx.fillStyle = '#ffd54f';
+                    ctx.beginPath(); ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#ffb300';
+                    ctx.fillRect(r.x - 5, r.y - 3, 10, 6);
+                }
+                ctx.fillStyle = '#000';
+                ctx.fillRect(r.x - 20, r.y - 32, 40, 5);
+                ctx.fillStyle = '#4caf50';
+                ctx.fillRect(r.x - 20, r.y - 32, 40 * (r.hp / 40), 5);
+            }
+
+            for (let b of blocks) {
+                if (b.type === 'wood') ctx.fillStyle = '#8d6e63';
+                else if (b.type === 'stone') ctx.fillStyle = '#78909c';
+                else if (b.type === 'metal') ctx.fillStyle = '#ffb300';
+                ctx.fillRect(b.x - b.w/2, b.y - b.h/2, b.w, b.h);
+                ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+                ctx.strokeRect(b.x - b.w/2, b.y - b.h/2, b.w, b.h);
+                ctx.fillStyle = '#000';
+                ctx.fillRect(b.x - 15, b.y - 25, 30, 4);
+                ctx.fillStyle = '#4caf50';
+                ctx.fillRect(b.x - 15, b.y - 25, 30 * (b.hp / b.maxHp), 4);
+            }
+
+            for (let e of enemies) {
+                const cx = e.x, cy = e.y;
+                ctx.fillStyle = e.bodyColor;
+                ctx.fillRect(cx - 12, cy - 4, 24, 28);
+                ctx.fillStyle = e.headColor;
+                ctx.beginPath(); ctx.arc(cx, cy - 14, 12, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#222';
+                ctx.beginPath(); ctx.arc(cx - 5, cy - 17, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(cx + 5, cy - 17, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = e.armColor;
+                ctx.fillRect(cx - 16, cy, 6, 18);
+                ctx.fillRect(cx + 10, cy, 6, 18);
+                ctx.fillStyle = e.legColor;
+                ctx.fillRect(cx - 10, cy + 24, 6, 16);
+                ctx.fillRect(cx + 4, cy + 24, 6, 16);
+                ctx.strokeStyle = '#888';
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(cx + 12, cy + 2);
+                ctx.lineTo(cx + 22, cy - 8);
+                ctx.stroke();
+                ctx.fillStyle = '#000';
+                ctx.fillRect(cx - 20, cy - 34, 40, 6);
+                ctx.fillStyle = '#f44336';
+                ctx.fillRect(cx - 20, cy - 34, 40 * (e.health / e.maxHealth), 6);
+                if (e.burnTicks > 0) {
+                    ctx.strokeStyle = '#ff5722';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.arc(cx, cy - 6, 20, 0, Math.PI * 2); ctx.stroke();
+                }
+                if (e.stunned > 0) {
+                    ctx.strokeStyle = '#00bcd4';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.arc(cx, cy - 6, 24, 0, Math.PI * 2); ctx.stroke();
+                }
+                if (e.type === 'boss') {
+                    ctx.fillStyle = '#ffd700';
+                    ctx.font = '16px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('👑', cx, cy - 42);
+                }
+            }
+
+            for (let p of projectiles) {
+                ctx.shadowColor = p.color;
+                ctx.shadowBlur = 20;
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2); ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            for (let l of lootItems) {
+                let glow = 14 + 5 * Math.sin(l.glow);
+                ctx.shadowColor = '#f9ca24';
+                ctx.shadowBlur = 35;
+                ctx.fillStyle = '#f9ca24';
+                ctx.beginPath(); ctx.arc(l.x, l.y, glow, 0, Math.PI * 2); ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#000';
+                ctx.font = '20px Arial';
+                ctx.textAlign = 'center';
+                if (l.type === 'weapon') {
+                    ctx.fillText(l.weapon.icon, l.x, l.y + 8);
+                    ctx.font = '12px Arial';
+                    ctx.fillStyle = '#fff';
+                    ctx.fillText(l.weapon.name, l.x, l.y - 18);
+                } else {
+                    let icon = '⭐';
+                    if (l.type === 'axe') icon = '🪓';
+                    else if (l.type === 'armor') icon = '🛡️';
+                    else if (l.type === 'sword') icon = '🗡️';
+                    else if (l.type === 'gun') icon = '🔫';
+                    else if (l.type === 'shield') icon = '🛡️';
+                    ctx.fillText(icon, l.x, l.y + 8);
+                }
+            }
+
+            for (let p of particles) {
+                ctx.globalAlpha = p.life / 20;
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#f0c8a0';
+            ctx.beginPath(); ctx.arc(player.x, player.y - 6, 14, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#3a7abd';
+            ctx.fillRect(player.x - 12, player.y + 2, 24, 20);
+            ctx.fillStyle = '#f0c8a0';
+            ctx.fillRect(player.x - 16, player.y + 4, 6, 14);
+            ctx.fillRect(player.x + 10, player.y + 4, 6, 14);
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(player.x + 12, player.y + 6);
+            ctx.lineTo(player.x + Math.cos(player.angle) * 28, player.y + Math.sin(player.angle) * 28 + 2);
+            ctx.stroke();
+            ctx.fillStyle = '#222';
+            ctx.beginPath(); ctx.arc(player.x - 5, player.y - 10, 3, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(player.x + 5, player.y - 10, 3, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#222'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(player.x, player.y - 4, 6, 0.1, Math.PI - 0.1); ctx.stroke();
+            if (player.legendaryArmor) {
+                ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(player.x, player.y, 22, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.fillStyle = '#fff';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            let weaponName = player.weaponLoot ? player.weaponLoot.name : 'عادي';
+            ctx.fillText('🗡️ ' + weaponName, player.x, player.y - 34);
+
+            ctx.strokeStyle = '#f44336';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(0, 0, MAP_W, MAP_H);
+
+            ctx.restore();
+
+            ctx.fillStyle = 'rgba(0,0,0,0.5)';
+            ctx.fillRect(10, 10, 200, 26);
+            ctx.fillStyle = '#fff';
+            ctx.font = '13px Arial';
+            ctx.fillText(`⏱️ ${Math.floor(gameTime/60)} ثانية  🏅${score}  💀${player.kills}`, 16, 30);
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ================================================================
+        //  أحداث الإدخال
+        // ================================================================
+
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            if (e.key === 'e' || e.key === 'E') gatherResource();
+            if (e.key === 'b' || e.key === 'B') { buildMode = !buildMode; }
+            if (e.key >= '1' && e.key <= '5') {
+                let idx = parseInt(e.key) - 1;
+                if (idx < player.weapons.length) player.activeWeapon = player.weapons[idx];
+                updateWeaponDisplay();
+            }
+            if (e.key === ' ' || e.key === 'f' || e.key === 'F') { e.preventDefault(); fireBullet(); }
+            if (e.key === 'q' || e.key === 'Q') { playerMeleeAttack(); }
+        });
+        document.addEventListener('keyup', (e) => { keys[e.key] = false; });
+
+        // ---- الجويستيك ----
+        const joystickArea = document.getElementById('joystickArea');
+        const joystickThumb = document.getElementById('joystickThumb');
+
+        function handleJoystickStart(clientX, clientY) {
+            const rect = joystickArea.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const maxR = rect.width / 2 - 20;
+            let dx = clientX - cx;
+            let dy = clientY - cy;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if (dist > maxR) {
+                dx = dx / dist * maxR;
+                dy = dy / dist * maxR;
+            }
+            joystickThumb.style.transform = `translate(${dx}px, ${dy}px)`;
+            joystickThumb.classList.add('active');
+            joystickActive = true;
+            joystickDX = dx / maxR;
+            joystickDY = dy / maxR;
+        }
+
+        function handleJoystickMove(clientX, clientY) {
+            if (!joystickActive) return;
+            const rect = joystickArea.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const maxR = rect.width / 2 - 20;
+            let dx = clientX - cx;
+            let dy = clientY - cy;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if (dist > maxR) {
+                dx = dx / dist * maxR;
+                dy = dy / dist * maxR;
+            }
+            joystickThumb.style.transform = `translate(${dx}px, ${dy}px)`;
+            joystickDX = dx / maxR;
+            joystickDY = dy / maxR;
+        }
+
+        function handleJoystickEnd() {
+            joystickThumb.style.transform = 'translate(0px, 0px)';
+            joystickThumb.classList.remove('active');
+            joystickActive = false;
+            joystickDX = 0;
+            joystickDY = 0;
+        }
+
+        joystickArea.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            handleJoystickStart(touch.clientX, touch.clientY);
+        }, { passive: false });
+
+        joystickArea.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            handleJoystickMove(touch.clientX, touch.clientY);
+        }, { passive: false });
+
+        joystickArea.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            handleJoystickEnd();
+        }, { passive: false });
+
+        joystickArea.addEventListener('touchcancel', (e) => {
+            e.preventDefault();
+            handleJoystickEnd();
+        }, { passive: false });
+
+        let isMouseDown = false;
+        joystickArea.addEventListener('mousedown', (e) => {
+            isMouseDown = true;
+            handleJoystickStart(e.clientX, e.clientY);
+        });
+        document.addEventListener('mousemove', (e) => {
+            if (isMouseDown) {
+                handleJoystickMove(e.clientX, e.clientY);
+            }
+        });
+        document.addEventListener('mouseup', () => {
+            if (isMouseDown) {
+                isMouseDown = false;
+                handleJoystickEnd();
+            }
+        });
+
+        // أزرار القتال
+        document.getElementById('btn-fire').addEventListener('touchstart', (e) => { e.preventDefault(); fireBullet(); }, { passive: false });
+        document.getElementById('btn-fire').addEventListener('mousedown', () => { fireBullet(); });
+        document.getElementById('btn-melee').addEventListener('touchstart', (e) => { e.preventDefault(); playerMeleeAttack(); }, { passive: false });
+        document.getElementById('btn-melee').addEventListener('mousedown', () => { playerMeleeAttack(); });
+        document.getElementById('btn-gather').addEventListener('touchstart', (e) => { e.preventDefault(); gatherResource(); }, { passive: false });
+        document.getElementById('btn-gather').addEventListener('mousedown', () => { gatherResource(); });
+        document.getElementById('btn-build').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            buildMode = !buildMode;
+            const btn = e.currentTarget;
+            btn.textContent = buildMode ? '🧱 بناء (ON)' : '🧱 بناء';
+            setTimeout(() => { btn.textContent = '🧱 بناء'; }, 600);
+        }, { passive: false });
+        document.getElementById('btn-build').addEventListener('mousedown', () => {
+            buildMode = !buildMode;
+        });
+        document.getElementById('btn-weapon').addEventListener('touchstart', (e) => { e.preventDefault(); cycleWeapon(); }, { passive: false });
+        document.getElementById('btn-weapon').addEventListener('mousedown', () => { cycleWeapon(); });
+
+        // إحداثيات الماوس
+        function getCanvasCoords(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = (clientX - rect.left) * scaleX;
+            const y = (clientY - rect.top) * scaleY;
+            const viewX = player.x - canvas.width / 2;
+            const viewY = player.y - canvas.height / 2;
+            return { x: x + viewX, y: y + viewY };
+        }
+        canvas.addEventListener('mousemove', (e) => {
+            const coords = getCanvasCoords(e.clientX, e.clientY);
+            mouseX = coords.x; mouseY = coords.y;
+        });
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const coords = getCanvasCoords(touch.clientX, touch.clientY);
+            mouseX = coords.x; mouseY = coords.y;
+        }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const coords = getCanvasCoords(touch.clientX, touch.clientY);
+            mouseX = coords.x; mouseY = coords.y;
+        }, { passive: false });
+
+        document.addEventListener('touchmove', (e) => {
+            if (e.target.closest('.app-container')) e.preventDefault();
+        }, { passive: false });
+
+        // ================================================================
+        //  التحكم في اللوبي واللعبة
+        // ================================================================
+
+        document.querySelectorAll('.map-option').forEach(el => {
+            el.addEventListener('click', () => {
+                document.querySelectorAll('.map-option').forEach(x => x.classList.remove('active'));
+                el.classList.add('active');
+                selectedMap = el.dataset.map;
+            });
+        });
+        document.querySelectorAll('.mode-option').forEach(el => {
+            el.addEventListener('click', () => {
+                document.querySelectorAll('.mode-option').forEach(x => x.classList.remove('active'));
+                el.classList.add('active');
+                gameMode = el.dataset.mode;
+            });
+        });
+
+        // ================================================================
+        //  زر البداية (يعمل باللمس)
+        // ================================================================
+        const btnStart = document.getElementById('btnStartGame');
+
+        async function startGameHandler(e) {
+            e.preventDefault();
+            try {
+                if (screen.orientation && screen.orientation.lock) {
+                    await screen.orientation.lock('landscape');
+                }
+            } catch (err) { /* تجاهل */ }
+
+            resetPlayer();
+            if (!player.weapons.includes(1)) player.weapons.push(1);
+            if (!player.weapons.includes(2)) player.weapons.push(2);
+            player.activeWeapon = 0;
+            legendaryCount = 0;
+            initMap();
+            setTimeout(resizeCanvas, 50);
+            lobbyScreen.classList.add('hidden');
+            gameScreen.classList.add('active');
+            gameRunning = true;
+            gameTime = 0;
+            updateWeaponDisplay();
+            levelSpan.textContent = 'Lv.1';
+            handleResize();
+        }
+
+        btnStart.addEventListener('click', startGameHandler);
+        btnStart.addEventListener('touchstart', startGameHandler, { passive: false });
+
+        document.getElementById('btnBackLobby').addEventListener('click', goToLobby);
+
+        async function goToLobby() {
+            gameRunning = false;
+            gameScreen.classList.remove('active');
+            lobbyScreen.classList.remove('hidden');
+            await unlockOrientation();
+            handleResize();
+        }
+
+        // ================================================================
+        //  تهيئة أولية
+        // ================================================================
+        resetPlayer();
+        if (!player.weapons.includes(1)) player.weapons.push(1);
+        if (!player.weapons.includes(2)) player.weapons.push(2);
+        player.activeWeapon = 0;
+        updateWeaponDisplay();
+        initMap();
+
+        window.addEventListener('load', () => {
+            handleResize();
+            if (window.innerWidth < 768 && window.innerWidth < window.innerHeight) {
+                rotateHint.style.display = 'flex';
+            }
+        });
+
+        if (screen.orientation) {
+            screen.orientation.addEventListener('change', () => {
+                setTimeout(handleResize, 200);
+                if (window.innerWidth > window.innerHeight) {
+                    rotateHint.style.display = 'none';
+                } else if (window.innerWidth < 768) {
+                    rotateHint.style.display = 'flex';
+                }
+            });
+        }
+
+        gameLoop();
+        console.log('⚔️ الشور تر الأسطورية – تم حذف الأقسام الزائدة ورفع الزر');
+    </script>
+</body>
+</html>
